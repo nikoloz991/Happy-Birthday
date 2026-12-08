@@ -326,8 +326,8 @@
     .bg-floral-item {
       position: absolute;
       opacity: 0.88;
-      filter: drop-shadow(0 8px 14px rgba(166, 38, 57, 0.12));
       transform-origin: bottom center;
+      will-change: transform;
       animation: gentleSway 6.5s ease-in-out infinite;
     }
 
@@ -611,7 +611,6 @@
       position: absolute;
       pointer-events: none;
       z-index: 1;
-      filter: drop-shadow(0 8px 14px rgba(166, 38, 57, 0.14));
     }
 
     .bow-header {
@@ -2191,13 +2190,25 @@
     // =========================================================================
     // STAGE 5: MUSIC PLAYER & STAGE 6: GOLD-FOIL SCRATCH-OFF VOUCHER
     // =========================================================================
-    function setupMusicPlayer() {
+function setupMusicPlayer() {
       const iframe = document.getElementById("yt-iframe");
-      iframe.src = `https://www.youtube.com/embed/${CONFIG.youtubeVideoId}?enablejsapi=1&rel=0`;
+      const rawInput = (CONFIG.youtubeVideoId || "").trim();
+      const idMatch = rawInput.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      const videoId = idMatch ? idMatch[1] : rawInput;
+      const originParam = window.location.origin.startsWith("http")
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+
+      iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&rel=0${originParam}`;
 
       document.getElementById("btn-play-song").addEventListener("click", () => {
-        iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', "*");
+        if (!iframe.src.includes("autoplay=1")) {
+          iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&autoplay=1&rel=0${originParam}`;
+        } else {
+          iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', "*");
+        }
       });
+
       document.getElementById("btn-pause-song").addEventListener("click", () => {
         iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
       });
