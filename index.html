@@ -2195,15 +2195,12 @@ function setupMusicPlayer() {
       const rawInput = (CONFIG.youtubeVideoId || "").trim();
       const idMatch = rawInput.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
       const videoId = idMatch ? idMatch[1] : rawInput;
-      const originParam = window.location.origin.startsWith("http")
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : "";
 
-      iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&rel=0${originParam}`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&playsinline=1&rel=0`;
 
       document.getElementById("btn-play-song").addEventListener("click", () => {
         if (!iframe.src.includes("autoplay=1")) {
-          iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&autoplay=1&rel=0${originParam}`;
+          iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&playsinline=1&autoplay=1&rel=0`;
         } else {
           iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', "*");
         }
@@ -2213,7 +2210,7 @@ function setupMusicPlayer() {
         iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
       });
     }
-
+    
     function setupScratchVoucher() {
       const canvas = document.getElementById("scratch-canvas");
       const ctx = canvas.getContext("2d");
